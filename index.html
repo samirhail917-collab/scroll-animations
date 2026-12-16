@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scroll Animations</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:#0d1321;color:#fff}
+#bar{position:fixed;top:0;left:0;height:5px;width:0;background:linear-gradient(90deg,#00d4ff,#7c5cff,#ff5ca8);z-index:20}
+header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:30px 6vw;background:#131b36ee;transition:padding .3s,background .3s}
+header.shrink{padding:10px 6vw;background:#090f22f2}header b{font-size:1.4rem}
+.hero{min-height:82vh;display:grid;place-items:center;text-align:center;padding:40px}h1{font-size:clamp(2.4rem,7vw,5rem);margin:0}
+section{min-height:78vh;display:grid;place-items:center;padding:50px 20px}.card{max-width:680px;background:#182241;border:1px solid #33448c;border-radius:24px;padding:44px;text-align:center}
+.reveal{opacity:0;transform:translateY(70px) scale(.96);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.9,.3,1.15)}
+.reveal.from-left{transform:translateX(-90px)}.reveal.from-right{transform:translateX(90px)}
+.reveal.show{opacity:1;transform:none}.stats{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.num{font-size:2.6rem;font-weight:800;color:#00d4ff;display:block}
+</style></head><body><div id="bar"></div>
+<header id="head"><b>Scroll Animations</b><span>Open source MIT</span></header>
+<div class="hero"><div><h1>Keep scrolling ↓</h1><p>Progress bar, shrinking sticky header, reveal cards and animated counters.</p></div></div>
+<section><div class="card reveal"><h2>Scroll Reveal</h2><p>This card faded and rose into view with IntersectionObserver.</p></div></section>
+<section><div class="card reveal from-left"><h2>Slide From Left</h2><p>Direction is just a different starting transform.</p></div></section>
+<section><div class="card reveal from-right"><h2>Slide From Right</h2><p>Same observer, another flavour.</p></div></section>
+<section><div class="card reveal" id="statsCard"><h2>Counter Animation</h2><div class="stats">
+<div><span class="num" data-target="120">0</span>Projects</div><div><span class="num" data-target="9800">0</span>Visitors</div>
+<div><span class="num" data-target="99">0</span>% Happy</div></div></div></section>
+<script>
+const head=document.getElementById('head'),bar=document.getElementById('bar');
+addEventListener('scroll',()=>{const max=document.body.scrollHeight-innerHeight;bar.style.width=(scrollY/max*100)+'%';head.classList.toggle('shrink',scrollY>60)},{passive:true});
+function count(el){const target=+el.dataset.target,start=performance.now();
+ function tick(now){const p=Math.min((now-start)/1600,1);el.textContent=Math.round(target*(1-Math.pow(1-p,3))).toLocaleString();if(p<1)requestAnimationFrame(tick)}requestAnimationFrame(tick)}
+const io=new IntersectionObserver(entries=>entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add('show');
+ if(en.target.id==='statsCard')en.target.querySelectorAll('.num').forEach(count);io.unobserve(en.target)}}),{threshold:.25});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script></body></html>
